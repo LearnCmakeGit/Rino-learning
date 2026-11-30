@@ -1,7 +1,7 @@
 import torch
 from torch import nn
 
-from torch.utils.data import Dataloader, TensorDataset
+from torch.utils.data import DataLoader, TensorDataset
 from pathlib import Path
 from model_prac import model_prac
 
