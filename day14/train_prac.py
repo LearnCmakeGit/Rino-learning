@@ -8,7 +8,7 @@ from model_prac import model_prac
 def wave(freq,phase, input_x):
     return torch.sin(2*torch.pi*freq * input_x +phase) + 3*input_x*input_x
 
-def MakeData(num_samp = 512, num_input = 16,num_points=24)
+def MakeData(num_samp = 512, num_input = 16,num_points=24):
     input_x = nn.linspace(0,1,num_input).view(1,num_input)
     freq = 0.5 + 2.5* torch.rand(num_samp)
     phase = torch.rand(num_samp)
