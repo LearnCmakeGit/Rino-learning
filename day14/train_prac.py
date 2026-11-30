@@ -5,6 +5,17 @@ from torch.utils.data import Dataloader, TensorDataset
 from pathlib import Path
 from model_prac import model_prac
 
+
+def MakeData(num_samp = 512, num_input = 16,num_points=24)
+    input_x = nn.linspace(0,1,num_input).view(1,num_input)
+    freq = 0.5 + 2.5* torch.rand(num_samp)
+    phase = torch.rand(num_samp)
+    input_u = wave(freq, phase, input_x)
+    
+    query_x = torch.rand(num_samp,num_points).unsqueeze(-1)
+    query_u = wave(freq,phase,query_x[...,0])
+    return input_u,query_x,query_u
+
 def main():
     torch.manual_seed(0)
     
