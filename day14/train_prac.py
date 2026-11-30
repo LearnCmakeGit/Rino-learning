@@ -9,7 +9,7 @@ def wave(freq,phase, input_x):
     return torch.sin(2*torch.pi*freq * input_x +phase) + 3*input_x*input_x
 
 def MakeData(num_samp = 512, num_input = 16,num_points=24):
-    input_x = nn.linspace(0,1,num_input).view(1,num_input)
+    input_x = torch.linspace(0,1,num_input).view(1,num_input)
     freq = 0.5 + 2.5* torch.rand(num_samp)
     phase = torch.rand(num_samp)
     input_u = wave(freq, phase, input_x)
@@ -45,7 +45,7 @@ def main():
             print(f"step {step:4d}, epoch_loss {epoch_loss:4f}")
     with torch.no_grad():
         samp_u = imput_u[0:1,...]
-        samp_x = nn.linspace(0,1,16).view(1,16,1)
+        samp_x = torch.linspace(0,1,16).view(1,16,1)
         pred_1, _= model_prac(samp_u,samp_x)
         mse = ls_fn(pred_1[...,0],samp_u).item()
         print(f"mse {mse:5f}")
