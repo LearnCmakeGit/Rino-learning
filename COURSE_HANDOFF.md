@@ -24,7 +24,7 @@ Preferred learning style:
 | Day10–Day11 | MLP, nonlinear function approximation | `day10/`–`day11/` |
 | Day12 | Autoencoder / latent representation and reconstruction | `day12/model_prac.py`, `day12/train_prac.py` |
 | Day13 | Function encoder + continuous query decoder; varying `hidden_dim` and `latent_dim`; inference diagnostics | `day13/model_prac.py`, `day13/train_prac.py`, `day13/infer_prac.py`, `day13/latent_dimension_notes.md` |
-| **Day14** | **Independent final integration exercise** | **Not started / not yet assessed** |
+| **Day14** | **Independent final integration: nonlinear function family, encoder–latent–query decoder** | **Initial practice draft submitted; fixes and evaluation pending** |
 
 These are topic-level progress markers, **not** a claim that every skill has been independently tested.
 
@@ -64,9 +64,9 @@ Still worth assessing independently:
 - Saving/reloading and checking that predictions match after reload.
 - Diagnose a deliberately seeded bug, with explanation instead of trial-and-error.
 
-## Day14 — proposed final integration assessment (pending)
+## Day14 — revised final integration assessment (in progress)
 
-Complete a small **new** supervised PyTorch learning exercise, not just another sine query decoder. Required: generate separate train/test datasets; define an `nn.Module`; create a `DataLoader`; train with Adam; switch to `eval()`/`no_grad()`; save/reload weights; report MSE/RMSE/max error on train and unseen test data; write a short postmortem on failure modes and tensor shapes.
+**User-chosen architecture:** retain the familiar encoder → latent → coordinate-query decoder. Reconstruct the nonlinear function family `u(x) = sin(2π f x + φ) + 3x²` (the coefficient **3** is intentional), with draft parameter sampling `f∈[0.5,3]`, `φ∈[0,1)` radians. The user will independently fix coding issues in `day14/model_prac.py` and `day14/train_prac.py`. Keep separate train/validation/test functions, checkpoint loading, correct shapes, and aggregate metrics as the final assessment. The complete updated requirements are in [day14/README.md](day14/README.md). Do **not** replace the user's architecture with a plain scalar MLP or edit practice source without request.
 
 Do not mark the course complete until the learner attempts the task and its results are reviewed. Add assessment outcomes and remaining weak spots to this file **after** Day14.
 
