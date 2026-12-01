@@ -46,7 +46,7 @@ def main():
     with torch.no_grad():
         samp_u = input_u[0:1,...]
         samp_x = torch.linspace(0,1,16).view(1,16,1)
-        pred_1, _= model_prac(samp_u,samp_x)
+        pred_1, _= model(samp_u,samp_x)
         mse = ls_fn(pred_1[...,0],samp_u).item()
         print(f"mse {mse:5f}")
     
