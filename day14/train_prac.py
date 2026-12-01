@@ -27,7 +27,7 @@ def main():
     
     model=model_prac()
     model.train()
-    ls_fn = nn.MSLoss()
+    ls_fn = nn.MSELoss()
     opt=torch.optim.Adam(model.parameters(),lr=0.01)
     
     num_steps=800
@@ -35,7 +35,7 @@ def main():
         epoch_loss = 0.0
         for batch_u, batch_query_x, batch_query_u in loader:
             batch_pred_u, batch_z = model(batch_u,batch_query_x)
-            assert(batch_pred_u.shape == batch_query_u)
+            assert(batch_pred_u.shape == batch_query_u.shape)
             ls = ls_fn(batch_pred_u, batch_query_u)
             opt.zero_grad()
             ls.backward()
