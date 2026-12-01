@@ -1,67 +1,73 @@
-# Day14 — Final integration assessment (independent practice)
+# Day14 — Final integration assessment: nonlinear function-family reconstruction
 
-**Purpose:** Finish the two-week **Python / NumPy / PyTorch foundations** course. This is an assessment of training, testing, shape discipline, saving/reloading, and debugging—not a Neural Operator or RINO assignment.
+**Purpose:** Finish the two-week Python / NumPy / PyTorch foundations course with an independent end-to-end implementation. **User-selected architecture:** retain the Day13-style **encoder → latent vector → coordinate-query decoder**. The project is motivated by possible future operator-learning work, but this assessment is about PyTorch practice, not proving RINO or operator properties.
 
-**Status:** Assigned; not yet completed or graded.
+**Status:** In progress; initial `model_prac.py` and `train_prac.py` were submitted for review. The learner will fix code issues independently. **Not yet completed or graded.**
 
-## New task: Learn a nonlinear scalar map
+## Revised task: reconstruct a family of nonlinear functions
 
-Construct a PyTorch regression model for
+Keep the function family from the learner's `day14/train_prac.py` draft:
 
 ```python
-def target_fn(x):
-    return torch.sin(2.0 * x) + 0.3 * x**2
+def wave(freq, phase, x):
+    return torch.sin(2 * torch.pi * freq * x + phase) + 3 * x**2
 ```
 
-with input `x` of shape `[B,1]` and target `y` of shape `[B,1]`. This is intentionally **different from Day13**: there is no latent variable or query decoder, and you should build the pipeline yourself.
+Here **`3 * x**2` is intentional** (the original Day14 scalar-regression assignment's `0.3 * x**2` is superseded). Suggested sampling consistent with the draft:
 
-### Dataset specification
+- `freq ∈ [0.5, 3.0]` via `0.5 + 2.5 * torch.rand(...)`.
+- `phase ∈ [0, 1)` radians via `torch.rand(...)` (not the earlier Day13 `[-π, π]` interval).
+- 16 fixed input sensor positions on `[0,1]`.
+- Random target query coordinates; 24 per function during training.
+- 512 training functions, batch size 32, and a fixed seed as a reproducible starting point. You may tune epochs and learning rate but document them.
 
-- Set `torch.manual_seed(0)` for reproducibility.
-- Training: 512 independently sampled inputs, `x_train = -2 + 4 * torch.rand(512,1)`.
-- Validation: 128 independently sampled inputs in the same interval.
-- Test: 256 independently sampled inputs in the same interval, generated separately. Do **not** train or tune on the test set.
-- Compute targets using `target_fn`; do not add noise at first.
-- Ensure all tensors use shape `[N,1]`, not `[N]`, to avoid silent broadcasting.
+**Learning objective:** from samples of one function, predict its values at arbitrary query coordinates using the same encoder/decoder structure as Day13. This is a function-family reconstruction/continuous decoder task, not a demonstrated nontrivial PDE solution operator.
 
-### Implementation (write this yourself)
+## Architecture to retain
 
-Create three practice files:
+| Tensor | Shape | Meaning |
+|---|---|---|
+| `input_u` | `[B, 16]` | sampled values at fixed input sensors |
+| `z = encoder(input_u)` | `[B, latent_dim]` | function representation |
+| `query_x` | `[B, Q, 1]` | query coordinates |
+| `pred_u = decoder(z, query_x)` | `[B, Q, 1]` | predicted field at query points |
+| `target_u` | `[B, Q, 1]` | truth at query points |
 
-1. `day14/model_prac.py`: define an `nn.Module` with at least two `nn.Linear` layers and a nonlinear activation. It must map `[B,1] → [B,1]`. You choose the width and depth; explain the choice briefly.
-2. `day14/train_prac.py`: generate data, build `TensorDataset` and shuffled `DataLoader` for training, optimize with Adam and MSE, measure **train and validation MSE per epoch**. Make a reasonable stopping rule (fixed epochs or validation-based early stopping). Save `model.state_dict()` under `day14/`. Print enough metrics to see whether the model overfits or underfits.
-3. `day14/infer_prac.py`: reconstruct the same model class, load saved weights using `map_location="cpu", weights_only=True`, switch to `eval()`, infer under `torch.no_grad()`, and evaluate on a separately generated test set.
+Keep your encoder and coordinate-query decoder, including `unsqueeze`, `expand`, and `cat`. You own the fixes to `self.encode/decode`, spelling, broadcasting, loss, assertions, and model instance invocation; **no reference solution is supplied**.
 
-**Important reproducibility detail:** Independently producing the same test set from a script requires a dedicated generator/seed or a shared data function; avoid depending accidentally on how many random numbers training consumed. A simple choice is `test_generator = torch.Generator().manual_seed(2026)` and `torch.rand(256,1,generator=test_generator)`. Keep the seed and definition of the held-out test set explicit.
+## Independent coding requirements
 
-### Required output
+1. **`day14/model_prac.py`** — repair and complete your existing module while preserving the architecture.
+2. **`day14/train_prac.py`** — repair data generation and shape discipline. Use `TensorDataset`/`DataLoader`, MSE loss, Adam, `zero_grad → backward → step`. Log properly averaged training MSE, and add validation MSE on **different sampled functions**; do not perform optimizer updates on validation.
+3. **`day14/infer_prac.py`** — save and reload `state_dict`, use `model.eval()` and `torch.no_grad()`, and evaluate a **held-out set of independently sampled (freq, phase) functions**, not only a single hand-picked curve. Change the number of query coordinates (for example, 41 or 101) to verify query flexibility.
 
-- Report the training, validation, and test **MSE**; report test **RMSE** and **max absolute error**.
-- Assert `prediction.shape == target.shape` **before computing loss**.
-- Print five pairs of `(x, prediction, truth)` from the test set.
-- Reload the weights into a new model and verify its predictions match the original model on the same inputs (e.g., `torch.allclose`); if testing in separate scripts, document how you compared them.
-- In a brief note, explain `train()` vs `eval()`, `zero_grad/backward/step`, and the exact input/output tensor shapes.
+### Reproducible data split
 
-### Optional: one debugging exercise
+Use separate `train`, `validation`, and `test` function sets (for example 512/128/256), and keep the test set untouched until the final evaluation. Use dedicated `torch.Generator().manual_seed(...)` values or an equivalent documented procedure for reproducible separate splits. If separate scripts regenerate test cases, use the same explicit test seed, sampling recipe, and query scheme.
 
-Deliberately change your target from `[B,1]` to `[B]`, observe how broadcasting affects the loss shape, then restore the correct target. Explain why shape assertion is necessary. This is optional and should not be used in final training results.
+**Important:** for broadcasting, `freq` and `phase` should align with `[B,16]` sensor samples and `[B,Q]` query samples, while final query targets must have the extra trailing feature dimension `[B,Q,1]`. Confirm shapes explicitly; do not rely on broadcasting to mask a mismatch.
 
-## Acceptance checklist
+### Required report
 
-- [ ] Model implemented independently in `model_prac.py`
-- [ ] Distinct train/validation/test datasets, no test leakage
-- [ ] Correct minibatch training loop and MSE metrics
-- [ ] Shape checks and correct evaluation mode / no-grad
-- [ ] Checkpoint save + reload and matching predictions
-- [ ] Test MSE, RMSE, max error, and five sample predictions
-- [ ] Short explanation of numerical/model behavior
-- [ ] GitHub code reviewed and handoff note updated **after** acceptance
+- Train and validation MSE (not the raw summed epoch loss).
+- Held-out test MSE, RMSE, and maximum absolute error over the test set.
+- At least five `(x, prediction, truth)` comparisons for one or more unseen test functions; state which function(s).
+- Assert predicted/target shape equality before loss.
+- Demonstrate model save/reload, and verify predictions after reload match before-save predictions (`torch.allclose`, or a clearly described equivalent check).
+- Brief explanation of `train()` vs `eval()`, `zero_grad/backward/step`, shape handling, and what generalization the test does or does not establish.
 
-## Suggested workflow
+## Acceptance checklist (pending)
 
-1. Build the three `*_prac.py` files independently; use the earlier Day06–Day13 scripts only for targeted API reminders rather than copying whole solutions.
-2. Run locally or in Colab and commit the files.
-3. Ask for a GitHub code review. We will verify correctness and interpret the results, then update [COURSE_HANDOFF.md](../COURSE_HANDOFF.md).
-4. Once complete, start a fresh conversation for the separate Neural Operator course.
+- [ ] Existing `model_prac.py` code errors independently fixed
+- [ ] Dataset broadcasting and target shapes correct
+- [ ] Training loss and validation loss correctly averaged
+- [ ] Separate training/validation/test functions; test data not used for tuning
+- [ ] Checkpoint saved, reloaded, and prediction equality checked
+- [ ] Held-out MSE, RMSE, maximum error, and sample predictions reported
+- [ ] GitHub practice code reviewed; `COURSE_HANDOFF.md` updated after passing
 
-**No solutions are included intentionally.** The goal is to test what can be reconstructed without a template.
+## Workflow
+
+Fix the existing `*_prac.py` files yourself, run the experiments, and commit. Then request a GitHub review. The reviewer should inspect the *current* repository code, focus on conceptual and numerical correctness, and **not overwrite learner-written practice files**.
+
+A separate Neural Operator course can follow Day14. There is no requirement to change to a plain scalar-regression MLP merely to finish this foundations course.
