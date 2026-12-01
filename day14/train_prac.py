@@ -15,7 +15,7 @@ def MakeData(num_samp = 512, num_input = 16,num_points=24):
     input_u = wave(freq, phase, input_x)
     
     query_x = torch.rand(num_samp,num_points).unsqueeze(-1)
-    query_u = wave(freq,phase,query_x[...,0]).unsquuze(-1)
+    query_u = wave(freq,phase,query_x[...,0]).unsqueeze(-1)
     return input_u,query_x,query_u
 
 def main():
@@ -28,7 +28,7 @@ def main():
     model=model_prac()
     model.train()
     ls_fn = nn.MSELoss()
-    opt=torch.optim.Adam(model.parameters(),lr=0.01)
+    opt=torch.optim.Adam(model.parameters(),lr=0.001)
     
     num_steps=800
     for step in range(num_steps):
@@ -42,7 +42,7 @@ def main():
             opt.step()
             epoch_loss += ls.item()*batch_u.shape[0]
         if(step % 100 == 0 or step == num_steps-1):
-            print(f"step {step:4d}, epoch_loss {epoch_loss:4f}")
+            print(f"step {step:4d}, epoch_loss {epoch_loss/len(dataset):4f}")
     with torch.no_grad():
         samp_u = input_u[0:1,...]
         samp_x = torch.linspace(0,1,16).view(1,16,1)
