@@ -44,7 +44,7 @@ def main():
         if(step % 100 == 0 or step == num_steps-1):
             print(f"step {step:4d}, epoch_loss {epoch_loss:4f}")
     with torch.no_grad():
-        samp_u = imput_u[0:1,...]
+        samp_u = input_u[0:1,...]
         samp_x = torch.linspace(0,1,16).view(1,16,1)
         pred_1, _= model_prac(samp_u,samp_x)
         mse = ls_fn(pred_1[...,0],samp_u).item()
