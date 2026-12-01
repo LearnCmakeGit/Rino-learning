@@ -10,12 +10,12 @@ def wave(freq,phase, input_x):
 
 def MakeData(num_samp = 512, num_input = 16,num_points=24):
     input_x = torch.linspace(0,1,num_input).view(1,num_input)
-    freq = 0.5 + 2.5* torch.rand(num_samp)
-    phase = torch.rand(num_samp)
+    freq = 0.5 + 2.5* torch.rand(num_samp,1)
+    phase = torch.rand(num_samp,1)
     input_u = wave(freq, phase, input_x)
     
     query_x = torch.rand(num_samp,num_points).unsqueeze(-1)
-    query_u = wave(freq,phase,query_x[...,0])
+    query_u = wave(freq,phase,query_x[...,0]).unsquuze(-1)
     return input_u,query_x,query_u
 
 def main():
