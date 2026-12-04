@@ -49,6 +49,8 @@ def main():
         pred_1, _= model(samp_u,samp_x)
         mse = ls_fn(pred_1[...,0],samp_u).item()
         print(f"samp_u shape, {tuple(samp_u.shape)}")
+        print(f"samp_x shape, {tuple(samp_x.shape)}")
+        print(f"pred_1 shape, {tuple(pred_1.shape)}")
         print(f"mse {mse:5f}")
     
     
