@@ -53,7 +53,8 @@ def main():
         print(f"pred_1 shape, {tuple(pred_1.shape)}")
         print(f"mse {mse:5f}")
     
-    
+    path = Path(__file__).resolve().parent/"day14.pt"
+    torch.save(model.state_dict(),path)
     
     
         
