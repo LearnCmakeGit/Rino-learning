@@ -48,7 +48,10 @@ def main():
         samp_x = torch.linspace(0,1,16).view(1,16,1)
         pred_1, _= model(samp_u,samp_x)
         mse = ls_fn(pred_1[...,0],samp_u).item()
+        print(f"samp_u shape, {tuple(samp_u.shape)}")
         print(f"mse {mse:5f}")
+    
+    
     
     
         
