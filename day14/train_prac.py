@@ -55,6 +55,7 @@ def main():
     
     path = Path(__file__).resolve().parent/"day14.pt"
     torch.save(model.state_dict(),path)
+    print("save path: ", path)
     
     
         
