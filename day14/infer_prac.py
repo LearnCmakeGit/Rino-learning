@@ -11,12 +11,13 @@ def main():
     torch.load(model.state_dict(),path)
     
     infer_x = torch.linspace(0,1,41)
-    infer_u = 2*torch.sin(2*torch.pic* 1.5*infer_x +0.5)
+    infer_u = 2*torch.sin(2*torch.pic* 1.5*infer_x +0.5).view(1,41)
     query_x = infer_x.view(1,41,1)
 
     model.eval()
     with torch.no_grad():
-        
+        pred_u,_ = model(infer_u, query_x)
+        mse = nn.MSELoss(pred_u, infer_u)
 
 
 if __name__ == "__main__":
