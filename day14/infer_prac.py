@@ -3,11 +3,16 @@ from torch import nn
 
 from pathlib import Path
 from model_prac import model_prac
+from train_prac import wave
 
 def main():
     path = Path(__file__).resolve().parent/"day14.pt"
     model = model_prac();
     torch.load(model.state_dict(),path)
+    
+    infer_x = torch.linspace(0,1,41)
+    infer_u = 2*torch.sin(2*torch.pic* 1.5*infer_x +0.5)
+    query_x = infer_x.view(1,41,1)
 
     model.eval()
     with torch.no_grad():
