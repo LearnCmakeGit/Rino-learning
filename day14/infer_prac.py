@@ -8,7 +8,7 @@ from train_prac import wave
 def main():
     path = Path(__file__).resolve().parent/"day14.pt"
     model = model_prac();
-    model.load_state_dict(torch.load(path), map_location = cpu,weights_only = true))
+    model.load_state_dict(torch.load(path), map_location = "cpu", weights_only = True))
     
     infer_x = torch.linspace(0,1,41)
     infer_u = 2*torch.sin(2*torch.pic* 1.5*infer_x +0.5).view(1,41)
