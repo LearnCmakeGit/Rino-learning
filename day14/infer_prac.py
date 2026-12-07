@@ -18,7 +18,7 @@ def main():
     model.eval()
     with torch.no_grad():
         pred_u,z = model(sensor_u, query_x)
-        mse = torch.mean(pred_u, true_u)**2.item()
+        mse = torch.mean((pred_u, true_u)**2).item()
     print(f" infer mse: {mse:4f}")
     
 
