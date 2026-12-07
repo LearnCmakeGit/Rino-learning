@@ -10,8 +10,9 @@ def main():
     model = model_prac();
     model.load_state_dict(torch.load(path), map_location = "cpu", weights_only = True))
     
-    infer_x = torch.linspace(0,1,41)
-    infer_u = 2*torch.sin(2*torch.pic* 1.5*infer_x +0.5).view(1,41)
+    sensor_x = torch.linspace(0,1,16).view(1,16)
+    sensor_u = 2*torch.sin(2*torch.pic* 1.5*sensor_x +0.5)
+    
     query_x = infer_x.view(1,41,1)
 
     model.eval()
