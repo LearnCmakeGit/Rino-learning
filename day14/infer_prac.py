@@ -23,9 +23,8 @@ def main():
         rmse = torch.sqrt(torch.mean((pred_u-true_u)**2)).item()
         max_error = torch.max(torch.abs(pred_u-true_u)).item()
 
-print(f"RMSE: {rmse:.6f}")
-print(f"Max error: {max_error:.6f}")
-        
+    print(f"RMSE: {rmse:.6f}")
+    print(f"Max error: {max_error:.6f}")
     print(f" infer mse: {mse:4f}")
     
 
