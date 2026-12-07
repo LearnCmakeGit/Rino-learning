@@ -11,10 +11,10 @@ def main():
     model.load_state_dict(torch.load(path, map_location = "cpu", weights_only = True))
     
     sensor_x = torch.linspace(0,1,16).view(1,16)
-    sensor_u = 2*torch.sin(2*torch.pi*1.5*sensor_x +0.5)+ 3* sensor_x * sensor_x
+    sensor_u = torch.sin(2*torch.pi*1.5*sensor_x +0.5)+ 3* sensor_x * sensor_x
     
     query_x = torch.linspace(0,1,41).view(1,41,1)
-    true_u = 2*torch.sin(2*torch.pi *1.5*query_x +0.5)+ 3* query_x*query_x
+    true_u = torch.sin(2*torch.pi *1.5*query_x +0.5)+ 3* query_x*query_x
     model.eval()
     with torch.no_grad():
         pred_u,z = model(sensor_u, query_x)
