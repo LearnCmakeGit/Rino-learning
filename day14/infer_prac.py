@@ -19,6 +19,13 @@ def main():
     with torch.no_grad():
         pred_u,z = model(sensor_u, query_x)
         mse = torch.mean((pred_u-true_u)**2).item()
+        assert pred_u.shape == true_u.shape
+        rmse = torch.sqrt(torch.mean((pred_u-true_u)**2)).item()
+        max_error = torch.max(torch.abs(pred_u-true_u)).item()
+
+print(f"RMSE: {rmse:.6f}")
+print(f"Max error: {max_error:.6f}")
+        
     print(f" infer mse: {mse:4f}")
     
 
