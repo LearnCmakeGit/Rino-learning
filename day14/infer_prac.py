@@ -11,14 +11,16 @@ def main():
     model.load_state_dict(torch.load(path), map_location = "cpu", weights_only = True))
     
     sensor_x = torch.linspace(0,1,16).view(1,16)
-    sensor_u = 2*torch.sin(2*torch.pic* 1.5*sensor_x +0.5)
+    sensor_u = 2*torch.sin(2*torch.pi*1.5*sensor_x +0.5)
     
-    query_x = infer_x.view(1,41,1)
-
+    query_x = torch.linspace(0,1,41).view(1,41,1)
+    true_u = 2*torch.sin(2*torch.pi *1.5*query_x +0.5)
     model.eval()
     with torch.no_grad():
-        pred_u,_ = model(infer_u, query_x)
-        mse = nn.MSELoss(pred_u, infer_u)
+        pred_u,z = model(sensor_u, query_x)
+        mse = torch.mean((pred_u, true_u)**2).item()
+    print(f" infer mse: {mse:4f}")
+    
 
 
 if __name__ == "__main__":
