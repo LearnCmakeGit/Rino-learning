@@ -14,6 +14,8 @@ def main():
     model.eval()
     with torch.no_grad():
         pred_u, z = model(sensor_u, query_x)
+        assert pred_u.shape == query_u.shape
+        
         error = pred_u - query_u
         mse = torch.mean(error**2)
         print(f"mse: {mse:.4f}")
