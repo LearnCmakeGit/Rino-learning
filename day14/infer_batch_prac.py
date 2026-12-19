@@ -14,7 +14,8 @@ def main():
         pred_u, z = model(sensor_u, query_x)
         error = pred_u - query_u
         mse = torch.mean(error**2)
-        
+        print(f"mse: {mse:.4f}")
+    
 
 if __name__ == "__main__":
     main()
