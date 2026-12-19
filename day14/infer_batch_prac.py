@@ -8,10 +8,13 @@ def main():
     torch.manual_seed(2026)
     model = model_prac()
     
-    sensor_u,query_x,query_x = MakeData(num_samp=512, num_input=16,num_points=101)
-    
-
-
+    sensor_u,query_x,query_u = MakeData(num_samp=512, num_input=16,num_points=101)
+    model.eval()
+    with torch.no_grad():
+        pred_u, z = model(sensor_u, query_x)
+        error = pred_u - query_u
+        mse = torch.mean(error**2)
+        
 
 if __name__ == "__main__":
     main()
