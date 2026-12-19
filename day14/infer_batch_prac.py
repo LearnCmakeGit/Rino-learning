@@ -5,6 +5,10 @@ from model_prac import model_prac
 from train_prac import MakeData
 
 def main():
+    torch.manual_seed(2026)
+    model = model_prac()
+    
+    sensor_u,query_x,query_x = MakeData(num_sample = 512, num_points=101)
     
 
 
