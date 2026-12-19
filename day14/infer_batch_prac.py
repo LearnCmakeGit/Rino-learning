@@ -5,11 +5,11 @@ from model_prac import model_prac
 from train_prac import MakeData
 
 def main():
-    torch.manual_seed(2026)
+    
     save_pt = Path(__file__).resolve().parent/"day14.pt"
     model = model_prac()
     model.load_state_dict(torch.load(save_pt,map_location="cpu", weights_only=True))
-    
+    torch.manual_seed(2026)
     sensor_u,query_x,query_u = MakeData(num_samp=512, num_input=16,num_points=101)
     model.eval()
     with torch.no_grad():
