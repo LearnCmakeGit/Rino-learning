@@ -6,7 +6,9 @@ from train_prac import MakeData
 
 def main():
     torch.manual_seed(2026)
+    save_pt = Path(__file__).resolve().parent/"day14.pt"
     model = model_prac()
+    model.load_save_dict(torch.load(save_pt,location="cpu")
     
     sensor_u,query_x,query_u = MakeData(num_samp=512, num_input=16,num_points=101)
     model.eval()
