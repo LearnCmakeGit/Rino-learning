@@ -8,7 +8,7 @@ def main():
     torch.manual_seed(2026)
     model = model_prac()
     
-    sensor_u,query_x,query_x = MakeData(num_sample = 512, num_points=101)
+    sensor_u,query_x,query_x = MakeData(num_samp=512, num_input=16,num_points=101)
     
 
 
