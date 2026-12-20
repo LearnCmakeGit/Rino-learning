@@ -2,7 +2,7 @@
 
 **Purpose:** Finish the two-week Python / NumPy / PyTorch foundations course with an independent end-to-end implementation. **User-selected architecture:** retain the Day13-style **encoder → latent vector → coordinate-query decoder**. The project is motivated by possible future operator-learning work, but this assessment is about PyTorch practice, not proving RINO or operator properties.
 
-**Status:** In progress; initial `model_prac.py` and `train_prac.py` were submitted for review. The learner will fix code issues independently. **Not yet completed or graded.**
+**Status (2026-12-19):** Core two-week foundations practice **closed** after end-to-end training, saved-model inference and multi-latent batch testing. This does **not** mean every original acceptance item passed: validation during training, explicit save/reload prediction equality and five pointwise comparison values remain unverified. See [FINAL_EXPERIMENT_NOTES.md](FINAL_EXPERIMENT_NOTES.md) for results, limitations, and next-course handoff.
 
 ## Revised task: reconstruct a family of nonlinear functions
 
@@ -56,15 +56,15 @@ Use separate `train`, `validation`, and `test` function sets (for example 512/12
 - Demonstrate model save/reload, and verify predictions after reload match before-save predictions (`torch.allclose`, or a clearly described equivalent check).
 - Brief explanation of `train()` vs `eval()`, `zero_grad/backward/step`, shape handling, and what generalization the test does or does not establish.
 
-## Acceptance checklist (pending)
+## Acceptance checklist (reviewed 2026-12-19; core practice closed, remaining strict checks deferred)
 
-- [ ] Existing `model_prac.py` code errors independently fixed
-- [ ] Dataset broadcasting and target shapes correct
-- [ ] Training loss and validation loss correctly averaged
-- [ ] Separate training/validation/test functions; test data not used for tuning
-- [ ] Checkpoint saved, reloaded, and prediction equality checked
-- [ ] Held-out MSE, RMSE, maximum error, and sample predictions reported
-- [ ] GitHub practice code reviewed; `COURSE_HANDOFF.md` updated after passing
+- [x] Existing `model_prac.py` code errors independently fixed
+- [x] Dataset broadcasting and target shapes correct
+- [ ] Training loss correctly averaged, **but separate validation loss not implemented**
+- [ ] Separate training/validation/test functions: train vs independent test done, **no separate validation**. Fixed seed-2026 test was used for model comparison, so a new final test is needed if formally selecting a model.
+- [ ] Checkpoint saved/reloaded and used for batch inference; **before/after `torch.allclose` not shown**
+- [ ] Held-out batch MSE/RMSE/max error reported for latent 2, 3, 5; **five pointwise predictions not shown**
+- [x] GitHub practice code reviewed; `COURSE_HANDOFF.md` updated with the honest closure/remaining gaps
 
 ## Workflow
 
