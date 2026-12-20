@@ -40,6 +40,62 @@ x in [0, 1]
 - 最大绝对误差是 51,712 个查询点的极值；与 RMSE 相比较大，提示仍值得研究 hardest sample，但仅凭极值无法证明系统性失效。
 - Train MSE 为 epoch 内参数更新过程中的 batch loss 平均；Test MSE 是训练结束后固定权重的独立测试。因此两者之差**不是严格同一参数下的 generalization gap**。
 
+## 2A. 新增诊断（2026-12-20）：逐函数误差与全局最大误差位置
+
+对应代码：[infer_batch_prac.py](infer_batch_prac.py)。此处展示**计算方法**，不是新跑出来的结果；截至本次更新，尚未获得这两项新增诊断的实际运行输出，因此不填写 sample ID 或 query x，避免虚构数据。
+
+### A. 每条函数（per-sample / per-function）的误差统计
+
+预测和真值形状都是 `[B,Q,1]`，其中 `B=512` 是函数个数、`Q=101` 是每条函数的查询点数。因此应在 **query 轴和输出特征轴** 上做 reduction，**保留 batch 轴**：
+
+```python
+error = pred_u - query_u                 # [B,Q,1]
+sample_mse = error.square().mean(dim=(1,2))  # [B]
+sample_rmse = sample_mse.sqrt()          # [B]
+sample_max_error = error.abs().amax(dim=(1,2)) # [B]
+```
+
+每条函数的 `sample_mse[i]` 表示该函数 101 个查询位置的平均平方误差；`sample_rmse[i]` 是其平方根，`sample_max_error[i]` 是函数内部最差的单点误差。
+
+程序打印以下跨函数统计：
+
+- 平均、median（中位数）、标准差、最差 sample MSE；
+- MSE 最差的函数编号（`worst_sample_id`，从 0 开始）；
+- 各条函数 RMSE 的平均值和中位数，以及所有函数里最大的单点绝对误差；
+- 前五条函数各自的 MSE 与 RMSE（帮助观察逐函数结果，而非打印 512 行）。
+
+由于当前每条函数都有 **相同的 101 个 query**，`sample_mse.mean()` 理论上等于总体 `error.square().mean()`，只可能有浮点舍入误差。但 `sample_rmse.mean()` 通常**不等于**总体 RMSE `sqrt(sample_mse.mean())`，因为平方根是非线性的：先开根后平均与先平均后开根不同。
+
+### B. 全局最大绝对误差：发生在哪条函数、哪个 x？
+
+```python
+assert error.ndim == 3 and error.shape[-1] == 1
+Q = query_x.shape[1]
+idx = error.abs().reshape(-1).argmax().item()
+sample_id = idx // Q         # zero-based function index
+point_id = idx % Q           # zero-based query index
+```
+
+对本次 scalar-valued decoder，`error.shape=[B,Q,1]`，扁平化顺序是 **先 sample，再 query**。因此 `idx // Q` 和 `idx % Q` 可以准确还原该最大值所在位置。此公式**不能直接套用于输出维度大于 1** 的模型，届时需额外展开输出通道索引。
+
+代码同时输出：
+
+- `sample_id`、`point_id`、`query_x[sample_id,point_id,0]`；
+- 该坐标对应的 **prediction、truth、有符号误差、绝对误差**；
+- 发生最大单点误差的这条函数，其整体 MSE 与 RMSE。
+
+注意：**最大单点误差所在的函数，不一定是平均 MSE 最大的函数**。一个函数可能只有一个很大的离群误差，另一条函数则可能在大量 query 上持续偏差较大。故同时报告 `worst_sample_id` 与 `sample_id`，便于判断局部异常还是全局重建失败。
+
+### C. 后续解释、限制与复现
+
+同一测试随机种子 `2026` 和同一数据生成流程能够使 latent 2/3/5 的 sample ID 与 query index 对应到**相同测试函数和查询坐标**。但 checkpoint 必须与对应的 latent 维度匹配；仓库脚本目前以模型默认参数和文件路径指定当前维度，切换测试配置时要同步调整。
+
+`MakeData()` 当前仅返回 `sensor_u, query_x, query_u`，**没有返回生成函数的 `freq` 和 `phase`**。因此现有诊断能精确定位函数编号及坐标、预测和真值，但不能从输出中直接读出该函数的原始 `(f,phase)`。如果以后要回答“最大误差是否集中在高频或某个相位范围”，应扩展数据生成接口在不改变训练逻辑的前提下返回元数据，并保持随机数调用次序一致。
+
+另外，`max_error` 是 51,712 个值中**唯一的极值**，它并不代表典型预测精度；结合 mean/median/worst per-sample MSE 才能更合理判断模型表现。
+
+**执行情况：** 本次 GitHub 仅增加日志诊断语句和学习释义，没有修改训练代码，也没有实际运行 3 份 checkpoint；原先测试 MSE/RMSE/max 仍是学习者在 2026-12-19 报告的结果。
+
 ## 3. 解释：内在维度 ≠ 最易优化的隐空间维度
 
 - 函数族由 `(f, phase)` 两个自由参数控制；这对应二维的内在参数化。
