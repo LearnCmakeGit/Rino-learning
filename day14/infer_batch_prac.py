@@ -6,7 +6,7 @@ from train_prac import MakeData
 
 def main():
     
-    save_pt = Path(__file__).resolve().parent/"day14_latent5.pt"
+    save_pt = Path(__file__).resolve().parent/"day14_latent3.pt"
     model = model_prac()
     model.load_state_dict(torch.load(save_pt,map_location="cpu", weights_only=True))
     torch.manual_seed(2026)
