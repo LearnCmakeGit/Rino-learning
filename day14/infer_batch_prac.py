@@ -19,8 +19,8 @@ def main():
         error = pred_u - query_u
         mse = error.square().mean().item()
         rms = mse**0.5
-        
-        print(f"mse: {mse:.4f}")
+        max_error=error.abs().max().item()
+        print(f"mse: {mse:.4f}, rms:{rms:.4f}, max_error: {max_error:.4f}")
     
 
 if __name__ == "__main__":
