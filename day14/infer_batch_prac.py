@@ -17,7 +17,9 @@ def main():
         assert pred_u.shape == query_u.shape
         
         error = pred_u - query_u
-        mse = torch.mean(error**2)
+        mse = error.square().mean().item()
+        rms = mse**0.5
+        
         print(f"mse: {mse:.4f}")
     
 
